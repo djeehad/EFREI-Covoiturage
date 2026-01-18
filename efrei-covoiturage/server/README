@@ -1,0 +1,320 @@
+# Documentation API - EFREI Covoiturage
+
+## 🔐 Authentification
+
+### Inscription
+```
+POST /api/auth/register
+Content-Type: application/json
+
+Body:
+{
+  "nom": "Dupont",
+  "prenom": "Jean",
+  "email": "jean.dupont@efrei.net",
+  "password": "password123",
+  "telephone": "0612345678"
+}
+
+Réponse (201):
+{
+  "message": "Inscription réussie",
+  "user": {
+    "id": 1,
+    "nom": "Dupont",
+    "prenom": "Jean",
+    "email": "jean.dupont@efrei.net",
+    "telephone": "0612345678",
+    "created_at": "2024-11-20T10:00:00.000Z"
+  }
+}
+```
+
+### Connexion
+```
+POST /api/auth/login
+Content-Type: application/json
+
+Body:
+{
+  "email": "jean.dupont@efrei.net",
+  "password": "password123"
+}
+
+Réponse (200):
+{
+  "message": "Connexion réussie",
+  "user": {
+    "id": 1,
+    "nom": "Dupont",
+    "prenom": "Jean",
+    "email": "jean.dupont@efrei.net",
+    "telephone": "0612345678"
+  }
+}
+```
+
+### Déconnexion
+```
+POST /api/auth/logout
+
+Réponse (200):
+{
+  "message": "Déconnexion réussie"
+}
+```
+
+### Vérifier l'authentification
+```
+GET /api/auth/check
+
+Réponse (200) si connecté:
+{
+  "authenticated": true,
+  "user": { ... }
+}
+
+Réponse (401) si non connecté:
+{
+  "authenticated": false,
+  "message": "Non authentifié"
+}
+```
+
+---
+
+## 🚗 Trajets
+
+### Récupérer tous les trajets disponibles
+```
+GET /api/trajets
+
+Réponse (200):
+{
+  "message": "Trajets récupérés avec succès",
+  "count": 3,
+  "trajets": [
+    {
+      "id": 1,
+      "conducteur_id": 1,
+      "lieu_depart": "Paris Gare de Lyon",
+      "destination": "EFREI Villejuif",
+      "date_trajet": "2024-11-25",
+      "heure_depart": "08:00:00",
+      "places_disponibles": 3,
+      "places_totales": 4,
+      "prix": 5.00,
+      "description": "Trajet quotidien vers le campus",
+      "statut": "actif",
+      "conducteur_nom": "Dupont",
+      "conducteur_prenom": "Jean",
+      "conducteur_email": "jean.dupont@efrei.net",
+      "conducteur_telephone": "0612345678"
+    }
+  ]
+}
+```
+
+### Récupérer un trajet par ID
+```
+GET /api/trajets/:id
+
+Réponse (200):
+{
+  "message": "Trajet récupéré avec succès",
+  "trajet": { ... }
+}
+```
+
+### Récupérer mes trajets (conducteur) 🔒
+```
+GET /api/trajets/conducteur/mes-trajets
+Cookie: userId=1
+
+Réponse (200):
+{
+  "message": "Trajets du conducteur récupérés",
+  "count": 2,
+  "trajets": [ ... ]
+}
+```
+
+### Créer un trajet 🔒
+```
+POST /api/trajets
+Cookie: userId=1
+Content-Type: application/json
+
+Body:
+{
+  "lieu_depart": "Paris Gare de Lyon",
+  "destination": "EFREI Villejuif",
+  "date_trajet": "2024-11-25",
+  "heure_depart": "08:00",
+  "places_totales": 4,
+  "prix": 5.00,
+  "description": "Trajet quotidien vers le campus"
+}
+
+Réponse (201):
+{
+  "message": "Trajet créé avec succès",
+  "trajet": { ... }
+}
+```
+
+### Modifier un trajet 🔒
+```
+PUT /api/trajets/:id
+Cookie: userId=1
+Content-Type: application/json
+
+Body: (tous les champs optionnels)
+{
+  "lieu_depart": "Paris Gare de Lyon",
+  "heure_depart": "08:30",
+  "prix": 6.00
+}
+
+Réponse (200):
+{
+  "message": "Trajet modifié avec succès",
+  "trajet": { ... }
+}
+```
+
+### Supprimer un trajet 🔒
+```
+DELETE /api/trajets/:id
+Cookie: userId=1
+
+Réponse (200):
+{
+  "message": "Trajet supprimé avec succès",
+  "trajetId": 1
+}
+```
+
+---
+
+## 🎫 Réservations
+
+### Récupérer mes réservations 🔒
+```
+GET /api/reservations/mes-reservations
+Cookie: userId=2
+
+Réponse (200):
+{
+  "message": "Réservations récupérées avec succès",
+  "count": 2,
+  "reservations": [
+    {
+      "id": 1,
+      "trajet_id": 1,
+      "passager_id": 2,
+      "nombre_places": 1,
+      "statut": "confirmee",
+      "lieu_depart": "Paris Gare de Lyon",
+      "destination": "EFREI Villejuif",
+      "date_trajet": "2024-11-25",
+      "heure_depart": "08:00:00",
+      "prix": 5.00,
+      "conducteur_nom": "Dupont",
+      "conducteur_prenom": "Jean",
+      "conducteur_telephone": "0612345678"
+    }
+  ]
+}
+```
+
+### Récupérer les passagers d'un trajet 🔒
+```
+GET /api/reservations/trajet/:trajetId/passagers
+Cookie: userId=1 (doit être le conducteur)
+
+Réponse (200):
+{
+  "message": "Passagers récupérés avec succès",
+  "count": 2,
+  "passagers": [
+    {
+      "reservation_id": 1,
+      "nombre_places": 1,
+      "reserve_le": "2024-11-20T10:00:00.000Z",
+      "passager_id": 2,
+      "nom": "Martin",
+      "prenom": "Marie",
+      "email": "marie.martin@efrei.net",
+      "telephone": "0623456789"
+    }
+  ]
+}
+```
+
+### Créer une réservation 🔒
+```
+POST /api/reservations
+Cookie: userId=2
+Content-Type: application/json
+
+Body:
+{
+  "trajet_id": 1,
+  "nombre_places": 1
+}
+
+Réponse (201):
+{
+  "message": "Réservation créée avec succès",
+  "reservation": {
+    "id": 1,
+    "trajet_id": 1,
+    "passager_id": 2,
+    "nombre_places": 1,
+    "statut": "confirmee",
+    "lieu_depart": "Paris Gare de Lyon",
+    "destination": "EFREI Villejuif",
+    "date_trajet": "2024-11-25",
+    "heure_depart": "08:00:00",
+    "prix": 5.00
+  }
+}
+```
+
+### Annuler une réservation 🔒
+```
+DELETE /api/reservations/:id
+Cookie: userId=2
+
+Réponse (200):
+{
+  "message": "Réservation annulée avec succès",
+  "reservationId": 1
+}
+```
+
+---
+
+## 🔒 Légende
+
+- Routes **publiques** : Accessibles sans authentification
+- Routes avec 🔒 : Nécessitent une authentification (cookie userId)
+
+## 📝 Codes d'erreur
+
+- `200` : Succès
+- `201` : Créé avec succès
+- `400` : Requête invalide (données manquantes/incorrectes)
+- `401` : Non authentifié
+- `403` : Accès refusé
+- `404` : Ressource non trouvée
+- `409` : Conflit (ex: email déjà utilisé)
+- `500` : Erreur serveur
+
+## 🧪 Tester avec Postman
+
+1. Créer une collection "EFREI Covoiturage"
+2. Configurer l'URL de base : `http://localhost:3000`
+3. Activer les cookies pour les requêtes authentifiées
+4. Tester dans l'ordre : Register → Login → Create Trajet → Create Reservation
